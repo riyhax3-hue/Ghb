@@ -384,188 +384,105 @@
     </style>
 </head>
 <body>
-    <div class="ad-notification" id="ad-notification">Ad completed! +0.50 points added to your account</div>
-    
-    <div class="container">
-        <div class="header">
-            <h1>Premium Ad Reward System</h1>
-            <div class="developer" onclick="window.location.href='https://t.me/+NHe-w2HX7Rs5MjNl'">Developer by riyhax_tool 😊</div>
-        </div>
-        
-        <div class="content">
-            <div class="user-info">
-                <div class="user-badge">VIP USER</div>
-                <p>Welcome, <span id="user-name">User123</span></p>
-                <p>User ID: <span id="user-id">#USR-7694</span></p>
-            </div>
-            
-            <div class="stats">
-                <div class="stat-card">
-                    <h3>Watched Ads</h3>
-                    <div class="value" id="watched-ads">18</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Earned Points</h3>
-                    <div class="value" id="earned-points">9.00</div>
-                </div>
-            </div>
-            
-            <div class="progress-container">
-                <div class="progress-label">
-                    <span>Progress to Bonus</span>
-                    <span id="ads-progress">30%</span>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progress-fill"></div>
-                </div>
-            </div>
-            
-            <div class="ad-container">
-                <div class="ad-label">MONETAG INTERSTITIAL AD</div>
-                <div class="buttons">
-                    <button class="btn-3d" id="watch-ad-btn" onclick="watchAd()">Watch Ad (+0.50)</button>
-                    <button class="btn-3d btn-secondary" id="auto-ad-btn" onclick="startAutoAds()">Auto Show Ads</button>
-                    <button class="btn-3d" id="stop-auto-btn" onclick="stopAutoAds()">Stop Auto Ads</button>
-                </div>
-            </div>
-            
-        <div class="footer">
-            <p>Secured by Firebase • All transactions are protected</p>
-            <div class="firebase-logo">Firebase</div>
-        </div>
+    <div id="app-container" style="padding: 20px; background-color: #1a1a1a; color: #fff;">
+    <h1 style="color: #00bcd4; text-align: center;">আমার অ্যাড আর্ন অ্যাপ</h1>
+
+    <div id="loading" style="text-align: center; margin-top: 50px; display: none;">
+        <p style="font-size: 1.2em;">ডেটা লোড হচ্ছে...</p>
     </div>
 
-    <script>
-        // Constants
-        const POINTS_PER_AD = 50;
-        const ADS_FOR_BONUS = 10;
-        
-        // State variables
-        let watchedAdsCount = 0;
-        let earnedPoints = 0;
-        let autoAdInterval;
-        let userId = null;
-        
-        // DOM Elements
-        const watchedAdsEl = document.getElementById('watched-ads');
-        const earnedPointsEl = document.getElementById('earned-points');
-        const adsProgressEl = document.getElementById('ads-progress');
-        const progressFillEl = document.getElementById('progress-fill');
-        const adNotificationEl = document.getElementById('ad-notification');
-        
-        // Initialize the app
-        function initApp() {
-            // Load user data
-            if (localStorage.getItem('watchedAdsCount')) {
-                watchedAdsCount = parseInt(localStorage.getItem('watchedAdsCount'));
-                earnedPoints = parseFloat(localStorage.getItem('earnedPoints'));
-            }
-            
-            // Generate user ID if not exists
-            if (!localStorage.getItem('userId')) {
-                const newUserId = 'USR-' + Math.floor(10000 + Math.random() * 90000);
-                localStorage.setItem('userId', newUserId);
-            }
-            
-            userId = localStorage.getItem('userId');
-            document.getElementById('user-id').textContent = `#${userId}`;
-            document.getElementById('user-name').textContent = `User${Math.floor(1000 + Math.random() * 9000)}`;
-            
-            updateUI();
-        }
-        
-        // Update UI elements
-        function updateUI() {
-            watchedAdsEl.textContent = watchedAdsCount;
-            earnedPointsEl.textContent = earnedPoints.toFixed(2);
-            
-            const progress = (watchedAdsCount % ADS_FOR_BONUS) / ADS_FOR_BONUS * 100;
-            adsProgressEl.textContent = `${Math.round(progress)}%`;
-            progressFillEl.style.width = `${progress}%`;
-            
-            // Add animation when points change
-            earnedPointsEl.classList.remove('pulse');
-            void earnedPointsEl.offsetWidth; // Trigger reflow
-            earnedPointsEl.classList.add('pulse');
-        }
-        
-        // Watch ad function using Monetag
-        function watchAd() {
-            // Show ad notification
-            showAdNotification("Loading ad... Please wait");
-            
-            // Show Monetag ad
-            if (typeof show_10144078 === 'function') {
-                show_10144078().then(() => {
-                    // Ad shown successfully
-                    watchedAdsCount++;
-                    earnedPoints += POINTS_PER_AD;
-                    
-                    // Every 10 ads, give bonus points
-                    if (watchedAdsCount % ADS_FOR_BONUS === 0) {
-                        earnedPoints += 1.00; // Bonus point
-                    }
-                    
-                    // Save data
-                    localStorage.setItem('watchedAdsCount', watchedAdsCount);
-                    localStorage.setItem('earnedPoints', earnedPoints);
-                    
-                    updateUI();
-                    
-                    // Show success notification
-                    showAdNotification("Ad completed! +0.50 points added to your account");
-                }).catch(error => {
-                    console.error("Ad error:", error);
-                    showAdNotification("Failed to show ad. Please try again.");
-                });
-            } else {
-                // Fallback to simulated ad
-                setTimeout(() => {
-                    watchedAdsCount++;
-                    earnedPoints += POINTS_PER_AD;
-                    
-                    // Every 10 ads, give bonus points
-                    if (watchedAdsCount % ADS_FOR_BONUS === 0) {
-                        earnedPoints += 1.00; // Bonus point
-                    }
-                    
-                    // Save data
-                    localStorage.setItem('watchedAdsCount', watchedAdsCount);
-                    localStorage.setItem('earnedPoints', earnedPoints);
-                    
-                    updateUI();
-                    
-                    // Show success notification
-                    showAdNotification("Ad completed! +0.50 points added to your account");
-                }, 2000);
-            }
-        }
-        
-        // Auto show ads
-        function startAutoAds() {
-            autoAdInterval = setInterval(watchAd, 30000); // Auto show ad every 30 seconds
-            document.getElementById('auto-ad-btn').textContent = "Auto Ads Running...";
-            showAdNotification("Auto ads started. Ads will play every 30 seconds.");
-        }
-        
-        function stopAutoAds() {
-            clearInterval(autoAdInterval);
-            document.getElementById('auto-ad-btn').textContent = "Auto Show Ads";
-            showAdNotification("Auto ads stopped.");
-        }
-        
-        // Show ad notification
-        function showAdNotification(message) {
-            adNotificationEl.textContent = message;
-            adNotificationEl.style.display = 'block';
-            
-            setTimeout(() => {
-                adNotificationEl.style.display = 'none';
-            }, 3000);
-        }
-        
-        // Initialize app on load
-        window.onload = initApp;
-    </script>
+    <div id="main-content" style="display: none;">
+        <div id="balance-section" style="background-color: #2a2a2a; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h2 style="color: #fff;">আমার ব্যালেন্স: <span id="user-balance">0</span> পয়েন্ট</h2>
+            <p>অ্যাড দেখা হয়েছে: <span id="ads-watched">0</span></p>
+            <p>আপনার টেলিগ্রাম আইডি: <span id="user-telegram-id"></span></p>
+        </div>
+<div id="app-container" style="padding: 20px; background-color: #1a1a1a; color: #fff;">
+    <h1 style="color: #00bcd4; text-align: center;">আমার অ্যাড আর্ন অ্যাপ</h1>
+
+    <div id="loading" style="text-align: center; margin-top: 50px; display: none;">
+        <p style="font-size: 1.2em;">ডেটা লোড হচ্ছে...</p>
+    </div>
+
+    <div id="main-content" style="display: none;">
+        <div id="balance-section" style="background-color: #2a2a2a; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h2 style="color: #fff;">আমার ব্যালেন্স: <span id="user-balance">0</span> পয়েন্ট</h2>
+            <p>অ্যাড দেখা হয়েছে: <span id="ads-watched">0</span></p>
+            <p>আপনার টেলিগ্রাম আইডি: <span id="user-telegram-id"></span></p>
+        </div>
+
+        <div id="ad-section" style="background-color: #2a2a2a; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h2 style="color: #00bcd4;">অ্যাড দেখুন এবং পয়েন্ট অর্জন করুন</h2>
+            <div id="ad-player-container">
+                <p id="ad-info" style="font-size: 1.1em; color: #bbb;"></p>
+                <video id="ad-player" controls style="width: 100%; max-height: 250px; background-color: #000; display: none;"></video>
+                <img id="ad-image" style="width: 100%; max-height: 250px; object-fit: contain; background-color: #000; display: none;" />
+                <p id="ad-timer" style="font-size: 1.1em; color: #ffeb3b; text-align: center; margin-top: 10px;"></p>
+            </div>
+            <button id="watch-ad-btn" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px; width: 100%;">অ্যাড দেখা শুরু করুন (ম্যানুয়াল)</button>
+            <button id="auto-ad-btn" style="background-color: #00bcd4; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; width: 100%;">অটো অ্যাড দেখুন</button>
+        </div>
+
+        <div id="withdraw-section" style="background-color: #2a2a2a; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h2 style="color: #00bcd4;">উইথড্র রিকোয়েস্ট</h2>
+            <form id="withdraw-form">
+                <div style="margin-bottom: 10px;">
+                    <label for="withdraw-amount" style="display: block; margin-bottom: 5px;">পয়েন্ট পরিমাণ (ন্যূনতম 1000):</label>
+                    <input type="number" id="withdraw-amount" name="amount" required min="1000" style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #555; background-color: #333; color: #eee;">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label for="payment-method" style="display: block; margin-bottom: 5px;">পেমেন্ট মাধ্যম:</label>
+                    <select id="payment-method" name="method" required style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #555; background-color: #333; color: #eee;">
+                        <option value="bKash">বিকাশ</option>
+                        <option value="Nagad">নগদ</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label for="wallet-address" style="display: block; margin-bottom: 5px;">বিকাশ/নগদ নম্বর:</label>
+                    <input type="text" id="wallet-address" name="address" required style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #555; background-color: #333; color: #eee;">
+                </div>
+                <button type="submit" style="background-color: #f44336; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; width: 100%;">উইথড্র রিকোয়েস্ট পাঠান</button>
+            </form>
+            <p id="withdraw-message" style="text-align: center; margin-top: 10px;"></p>
+        </div>
+    </div>
+</div>
+      
+        <div id="ad-section" style="background-color: #2a2a2a; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h2 style="color: #00bcd4;">অ্যাড দেখুন এবং পয়েন্ট অর্জন করুন</h2>
+            <div id="ad-player-container">
+                <p id="ad-info" style="font-size: 1.1em; color: #bbb;"></p>
+                <video id="ad-player" controls style="width: 100%; max-height: 250px; background-color: #000; display: none;"></video>
+                <img id="ad-image" style="width: 100%; max-height: 250px; object-fit: contain; background-color: #000; display: none;" />
+                <p id="ad-timer" style="font-size: 1.1em; color: #ffeb3b; text-align: center; margin-top: 10px;"></p>
+            </div>
+            <button id="watch-ad-btn" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px; width: 100%;">অ্যাড দেখা শুরু করুন (ম্যানুয়াল)</button>
+            <button id="auto-ad-btn" style="background-color: #00bcd4; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; width: 100%;">অটো অ্যাড দেখুন</button>
+        </div>
+
+        <div id="withdraw-section" style="background-color: #2a2a2a; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h2 style="color: #00bcd4;">উইথড্র রিকোয়েস্ট</h2>
+            <form id="withdraw-form">
+                <div style="margin-bottom: 10px;">
+                    <label for="withdraw-amount" style="display: block; margin-bottom: 5px;">পয়েন্ট পরিমাণ (ন্যূনতম 1000):</label>
+                    <input type="number" id="withdraw-amount" name="amount" required min="1000" style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #555; background-color: #333; color: #eee;">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label for="payment-method" style="display: block; margin-bottom: 5px;">পেমেন্ট মাধ্যম:</label>
+                    <select id="payment-method" name="method" required style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #555; background-color: #333; color: #eee;">
+                        <option value="bKash">বিকাশ</option>
+                        <option value="Nagad">নগদ</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label for="wallet-address" style="display: block; margin-bottom: 5px;">বিকাশ/নগদ নম্বর:</label>
+                    <input type="text" id="wallet-address" name="address" required style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #555; background-color: #333; color: #eee;">
+                </div>
+                <button type="submit" style="background-color: #f44336; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; width: 100%;">উইথড্র রিকোয়েস্ট পাঠান</button>
+            </form>
+            <p id="withdraw-message" style="text-align: center; margin-top: 10px;"></p>
+        </div>
+    </div>
+    </div>
 </body>
 </html>
